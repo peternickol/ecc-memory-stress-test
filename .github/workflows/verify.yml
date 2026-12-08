@@ -1,0 +1,42 @@
+name: Offline verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Python ${{ matrix.python }} offline checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.13', '3.14']
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check ShellCheck availability
+        run: shellcheck --version
+      # Parse/lint the installer only. Never execute it or install/run workloads.
+      - name: Verify offline
+        run: python -B scripts/verify.py
+      - name: Verify checksums and clean generated files
+        run: |
+          sha256sum -c SHA256SUMS
+          git diff --check
+          git diff --exit-code -- ecc-memory-stress-test.sh SHA256SUMS
