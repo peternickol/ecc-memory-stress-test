@@ -22,7 +22,9 @@ gh workflow run verify.yml --repo peternickol/ecc-memory-stress-test --ref maste
 Manual dispatch defaults to local compute. There is no automatic failover; a
 queued local run does not prevent a separate hosted recovery dispatch. Set
 `BUILDCRANK_ENABLED=false` to restore automatic hosted routing where automatic
-triggers are configured. Pull requests and uncommissioned refs stay hosted.
+triggers are configured. Untrusted pull requests and uncommissioned refs stay hosted.
+Owner-authored same-repository PRs into the commissioned branch use BuildCrank
+when enabled; both original and rerun actors must be `peternickol`.
 Do not approve an external fork workflow that redirects untrusted code locally.
 
 Full builds run on the configured changes or explicit dispatch, not a recurring

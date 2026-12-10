@@ -21,13 +21,19 @@ concurrency:
 jobs:
   verify:
     name: Python ${{ matrix.python }} offline checks
-    runs-on: ${{ fromJSON(github.repository == 'peternickol/ecc-memory-stress-test' && github.ref == 'refs/heads/master' &&
-      ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' &&
-      inputs.compute == 'local')) && '["self-hosted","Linux","X64","buildcrank","buildcrank-ecc-checks"]' || '["ubuntu-24.04"]')
-      }}
-    timeout-minutes: ${{ github.repository == 'peternickol/ecc-memory-stress-test' && github.ref == 'refs/heads/master' &&
-      ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' &&
-      inputs.compute == 'local')) && 1440 || 10 }}
+    runs-on: ${{ fromJSON(github.repository == 'peternickol/ecc-memory-stress-test' && ((github.ref ==
+      'refs/heads/master' && ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name
+      == 'workflow_dispatch' && inputs.compute == 'local'))) || (github.event_name == 'pull_request' &&
+      vars.BUILDCRANK_ENABLED == 'true' && github.base_ref == 'master' &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login ==
+      'peternickol' && github.actor == 'peternickol' && github.triggering_actor == 'peternickol')) &&
+      '["self-hosted","Linux","X64","buildcrank","buildcrank-ecc-checks"]' || '["ubuntu-24.04"]') }}
+    timeout-minutes: ${{ github.repository == 'peternickol/ecc-memory-stress-test' && ((github.ref ==
+      'refs/heads/master' && ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name
+      == 'workflow_dispatch' && inputs.compute == 'local'))) || (github.event_name == 'pull_request' &&
+      vars.BUILDCRANK_ENABLED == 'true' && github.base_ref == 'master' &&
+      github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login ==
+      'peternickol' && github.actor == 'peternickol' && github.triggering_actor == 'peternickol')) && 1440 || 10 }}
     strategy:
       fail-fast: false
       matrix:
