@@ -141,3 +141,14 @@ the offline checks and outstanding hardware work.
 ## License
 
 [MIT](LICENSE), copyright 2026 Peter Nickol.
+
+## Internal pull-request compute
+
+With `BUILDCRANK_ENABLED=true`, a `pull_request` targeting `master` also
+uses BuildCrank when its source branch belongs to this same repository, its
+author is `peternickol`, and both the original and rerun actors are `peternickol`.
+Checks validate GitHub's PR merge commit with the existing complete test suites.
+Forks, bots, other actors, missing event identity and uncommissioned base branches
+remain hosted. No `pull_request_target` execution is introduced. This routing is
+not a sandbox against writers who can change workflows; review external fork
+workflows before approval. Manual `compute=hosted` remains independent recovery.
