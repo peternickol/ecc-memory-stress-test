@@ -1,42 +1,56 @@
 name: Offline verification
-
-on:
+'on':
   push:
-  pull_request:
+    branches:
+      - master
+  pull_request: null
   workflow_dispatch:
-
+    inputs:
+      compute:
+        description: Execution host (hosted is independent recovery)
+        type: choice
+        default: local
+        options:
+          - local
+          - hosted
 permissions:
   contents: read
-
 concurrency:
-  group: offline-${{ github.workflow }}-${{ github.ref }}
+  group: offline-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: true
-
 jobs:
   verify:
     name: Python ${{ matrix.python }} offline checks
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    runs-on: ${{ fromJSON(github.repository == 'peternickol/ecc-memory-stress-test' && github.ref == 'refs/heads/master' &&
+      ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' &&
+      inputs.compute == 'local')) && '["self-hosted","Linux","X64","buildcrank","buildcrank-ecc-checks"]' || '["ubuntu-24.04"]')
+      }}
+    timeout-minutes: ${{ github.repository == 'peternickol/ecc-memory-stress-test' && github.ref == 'refs/heads/master' &&
+      ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' &&
+      inputs.compute == 'local')) && 1440 || 10 }}
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.9', '3.13', '3.14']
+        python:
+          - '3.9'
+          - '3.13'
+          - '3.14'
     steps:
       - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
-      - name: Check ShellCheck availability
-        run: shellcheck --version
-      # Parse/lint the installer only. Never execute it or install/run workloads.
-      - name: Verify offline
-        run: python -B scripts/verify.py
-      - name: Verify checksums and clean generated files
-        run: |
-          sha256sum -c SHA256SUMS
-          git diff --check
-          git diff --exit-code -- ecc-memory-stress-test.sh SHA256SUMS
+        if: runner.environment == 'github-hosted'
+      - name: Offline verification on BuildCrank
+        if: runner.environment == 'self-hosted'
+        env:
+          CI_PYTHON: ${{ matrix.python }}
+        run: buildcrank-job timeout --kill-after=30s 10m nix-shell scripts/ci.nix --run "uv run --no-project --python $CI_PYTHON
+          -- bash scripts/ci.sh"
+      - name: Offline verification on hosted recovery
+        if: runner.environment == 'github-hosted'
+        run: bash scripts/ci.sh

@@ -27,3 +27,8 @@ This repository contains ECC Memory Stress Test. Keep changes focused on this to
   project files; exclude transfer notes, private logs, and scratch artifacts.
 - Retain the repository's MIT license. Commit and push completed changes, verify
   remote contents and CI, and report any incomplete validation explicitly.
+
+- `scripts/ci.sh` is the common offline-only local/hosted entry point. Local
+  compute uses `buildcrank-job` with `scripts/ci.nix`; UV provides the requested
+  Python version, including 3.9. Keep `compute=hosted` independent of BuildCrank.
+  Untrusted events must never select the persistent local runner.
