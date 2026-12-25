@@ -1,0 +1,18 @@
+version: 1
+triggers:
+  push: {branches: [master]}
+  manual: {branches: [master]}
+jobs:
+  offline-verification:
+    runs_on: [linux, x86_64, nix]
+    executor:
+      type: nix-shell
+      shell: scripts/ci.nix
+      network: approved
+      cpu: 2
+      memory_mb: 2048
+    commands:
+      - CI_PYTHON=3.9 bash scripts/ci.sh
+      - CI_PYTHON=3.13 bash scripts/ci.sh
+      - CI_PYTHON=3.14 bash scripts/ci.sh
+    timeout: 15m

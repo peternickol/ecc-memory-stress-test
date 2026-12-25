@@ -33,6 +33,16 @@ their simulated 24-hour run completes in software without allocating stress-test
 memory or performing load I/O. Tiny fixture files and logs stay under `.work/`.
 CI may download its Python/tooling prerequisites; verification itself is offline.
 
+The optional native BuildCrank shadow check uses `buildcrank.yml` for trusted
+master pushes and reviewed manual builds. It runs the same `scripts/ci.sh`
+on Python 3.9, 3.13 and 3.14 in a single worker. The native runner supplies
+the Linux dynamic loader for uv's interpreters inside its disposable sandbox.
+To reproduce a version in a compatible environment, run
+`nix-shell --pure scripts/ci.nix --run 'CI_PYTHON=3.9 bash scripts/ci.sh'`
+and repeat with 3.13 and 3.14.
+GitHub's verification workflow still runs independently, including its
+manual hosted recovery option. Neither path runs a stress test.
+
 ## Covered behavior
 
 | Area | Offline evidence |
