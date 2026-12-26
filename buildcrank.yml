@@ -7,7 +7,7 @@ jobs:
     runs_on: [linux, x86_64, nix]
     executor:
       type: nix-shell
-      shell: scripts/ci.nix
+      shell: scripts/ci-native.nix
       network: approved
       cpu: 2
       memory_mb: 2048

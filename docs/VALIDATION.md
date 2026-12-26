@@ -33,15 +33,41 @@ their simulated 24-hour run completes in software without allocating stress-test
 memory or performing load I/O. Tiny fixture files and logs stay under `.work/`.
 CI may download its Python/tooling prerequisites; verification itself is offline.
 
-The optional native BuildCrank shadow check uses `buildcrank.yml` for trusted
-master pushes and reviewed manual builds. It runs the same `scripts/ci.sh`
-on Python 3.9, 3.13 and 3.14 in a single worker. The native runner supplies
-the Linux dynamic loader for uv's interpreters inside its disposable sandbox.
-To reproduce a version in a compatible environment, run
-`nix-shell --pure scripts/ci.nix --run 'CI_PYTHON=3.9 bash scripts/ci.sh'`
-and repeat with 3.13 and 3.14.
-GitHub's verification workflow still runs independently, including its
-manual hosted recovery option. Neither path runs a stress test.
+### Native BuildCrank verification
+
+The optional shadow check uses `buildcrank.yml` for trusted master pushes
+and reviewed manual builds. It runs the same `scripts/ci.sh` on Python 3.9,
+3.13 and 3.14 in a single disposable worker. The native runner provides
+the GNU/Linux x86_64 dynamic loader and an empty home directory.
+
+`scripts/ci-native.nix` adds a local [uv interpreter mirror](https://docs.astral.sh/uv/reference/environment/#uv_python_install_mirror)
+to the shared shell. Nix checks the SHA-256 of each public archive.
+uv installs from the read-only store into the private job environment
+with `UV_OFFLINE=1`. The first shell build needs the pinned Nix inputs
+and three archives. Warm the store again after garbage collection if
+those inputs were removed. An empty uv cache is fine.
+
+To warm and verify on a compatible worker, run the following from the
+checkout. For a disconnected test, repeat in a new disposable home
+with the same Nix store and networking disabled.
+
+```bash
+nix-shell --pure scripts/ci-native.nix --run '
+  set -eu
+  for version in 3.9 3.13 3.14; do
+    CI_PYTHON=$version bash scripts/ci.sh
+  done
+'
+```
+
+When changing the Nixpkgs pin or Python matrix, check `uv --version`
+and `uv python list --only-downloads --show-urls --all-platforms` in
+`scripts/ci.nix`. Match the three GNU/Linux x86_64 builds to the
+[download metadata for the pinned uv release](https://github.com/astral-sh/uv/blob/0.11.21/crates/uv-python/download-metadata.json).
+Update versions, release dates and SHA-256 digests together and repeat
+the disconnected test. The ordinary Actions shell keeps its default
+uv behavior. Hosted recovery uses GitHub's Python setup independently.
+Neither path runs a stress test.
 
 ## Covered behavior
 
