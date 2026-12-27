@@ -1,7 +1,5 @@
 # ECC Memory Stress Test
 
-[![Offline verification](https://github.com/peternickol/ecc-memory-stress-test/actions/workflows/verify.yml/badge.svg)](https://github.com/peternickol/ecc-memory-stress-test/actions/workflows/verify.yml)
-
 A self-contained installer and launcher for monitored memory and disk I/O testing
 on a **physical x86-64 Debian/Proxmox host**. It installs dependencies, detects the
 host's memory and ECC reporting, and starts a detached 72-hour test with one command.
@@ -9,6 +7,11 @@ host's memory and ECC reporting, and starts a detached 72-hour test with one com
 **Validation status: offline software tests only. Physical hardware validation
 remains outstanding.** A passing CI run does not establish hardware compatibility,
 ECC operation, or memory stability. See [validation](docs/VALIDATION.md).
+
+For regular owner pushes to `master`, open the [checks on the exact commit](https://github.com/peternickol/ecc-memory-stress-test/commits/master/)
+and look for **BuildCrank / offline-verification**. It exercises Python 3.9,
+3.13 and 3.14. A skipped Actions workflow gives no test result. If the native
+check is missing, use [manual verification](docs/VALIDATION.md#native-buildcrank-verification).
 
 ## Install and start
 
@@ -144,8 +147,9 @@ the offline checks and outstanding hardware work.
 
 ## Internal pull-request compute
 
-With `BUILDCRANK_ENABLED=true`, a `pull_request` targeting `master` also
-uses BuildCrank when its source branch belongs to this same repository, its
+GitHub Actions still coordinates pull requests. With `BUILDCRANK_ENABLED=true`,
+a `pull_request` targeting `master` runs on BuildCrank's local Actions worker
+when its source branch belongs to this same repository, its
 author is `peternickol`, and both the original and rerun actors are `peternickol`.
 Checks validate GitHub's PR merge commit with the existing complete test suites.
 Forks, bots, other actors, missing event identity and uncommissioned base branches
