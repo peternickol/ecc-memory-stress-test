@@ -24,7 +24,7 @@ no timestamps, machine paths, downloaded content, or other variable input.
 
 The initial publication suite contains **50 tests**, all passing locally on Python
 3.13. CI additionally runs the same checks on Python 3.9 and 3.14. Consult the
-[Actions runs](https://github.com/peternickol/ecc-memory-stress-test/actions/workflows/verify.yml)
+[commit checks](https://github.com/peternickol/ecc-memory-stress-test/commits/master/)
 for results tied to an exact commit.
 
 The tests prohibit real external commands and process-group signals. Lifecycle
@@ -35,10 +35,19 @@ CI may download its Python/tooling prerequisites; verification itself is offline
 
 ### Native BuildCrank verification
 
-The optional shadow check uses `buildcrank.yml` for trusted master pushes
+The native check uses `buildcrank.yml` for trusted master pushes
 and reviewed manual builds. It runs the same `scripts/ci.sh` on Python 3.9,
 3.13 and 3.14 in a single disposable worker. The native runner provides
 the GNU/Linux x86_64 dynamic loader and an empty home directory.
+
+After the same commit passes both systems, the operator can promote the
+native check and set the repository variable `BUILDCRANK_NATIVE_PUSH=true`.
+For ordinary owner pushes to master, look for **BuildCrank / offline-verification**.
+The Actions matrix then skips before allocating a runner. Pull requests,
+ref creation, force pushes and manual recovery still use Actions.
+To restore duplicate checks, clear the variable before rolling back the
+controller. For an existing commit, dispatch **Offline verification** with
+`compute=hosted` on the intended ref and confirm the resulting commit ID.
 
 `scripts/ci-native.nix` adds a local [uv interpreter mirror](https://docs.astral.sh/uv/reference/environment/#uv_python_install_mirror)
 to the shared shell. Nix checks the SHA-256 of each public archive.

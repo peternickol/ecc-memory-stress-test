@@ -20,16 +20,24 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
+    # Only a promoted, regular owner push to this branch has a native result.
+    # Keep the recovery dispatch independent of both BuildCrank switches.
+    if: >-
+      vars.BUILDCRANK_NATIVE_PUSH != 'true' || github.event_name != 'push' ||
+      github.repository != 'peternickol/ecc-memory-stress-test' || github.ref != 'refs/heads/master' ||
+      github.actor != 'peternickol' || github.actor_id != '28743792' ||
+      github.triggering_actor != 'peternickol' || github.event.forced ||
+      github.event.created || github.event.deleted
     name: Python ${{ matrix.python }} offline checks
-    runs-on: ${{ fromJSON(github.repository == 'peternickol/ecc-memory-stress-test' && ((github.ref ==
-      'refs/heads/master' && ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name
+    runs-on: ${{ fromJSON(github.repository == 'peternickol/ecc-memory-stress-test' && ((github.actor == 'peternickol' &&
+      github.triggering_actor == 'peternickol' && github.ref == 'refs/heads/master' && ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name
       == 'workflow_dispatch' && inputs.compute == 'local'))) || (github.event_name == 'pull_request' &&
       vars.BUILDCRANK_ENABLED == 'true' && github.base_ref == 'master' &&
       github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login ==
       'peternickol' && github.actor == 'peternickol' && github.triggering_actor == 'peternickol')) &&
       '["self-hosted","Linux","X64","buildcrank","buildcrank-ecc-checks"]' || '["ubuntu-24.04"]') }}
-    timeout-minutes: ${{ github.repository == 'peternickol/ecc-memory-stress-test' && ((github.ref ==
-      'refs/heads/master' && ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name
+    timeout-minutes: ${{ github.repository == 'peternickol/ecc-memory-stress-test' && ((github.actor == 'peternickol' &&
+      github.triggering_actor == 'peternickol' && github.ref == 'refs/heads/master' && ((github.event_name == 'push' && vars.BUILDCRANK_ENABLED == 'true') || (github.event_name
       == 'workflow_dispatch' && inputs.compute == 'local'))) || (github.event_name == 'pull_request' &&
       vars.BUILDCRANK_ENABLED == 'true' && github.base_ref == 'master' &&
       github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login ==
